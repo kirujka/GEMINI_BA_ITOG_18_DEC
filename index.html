@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="БА v8.2" />
+  <title>telc B2 Beruf — Beschwerdeantwort v8.2</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg:#0b1120; --bg-card:#111827; --bg-elev:#1e293b; --bg-frame:#172554; --border:#26334d;
+      --text:#f1f5f9; --text-muted:#94a3b8; --accent:#3b82f6; --accent-soft:rgba(59,130,246,.16);
+      --green:#22c55e; --green-soft:rgba(34,197,94,.15); --amber:#f59e0b; --amber-soft:rgba(245,158,11,.16);
+      --red:#ef4444; --red-soft:rgba(239,68,68,.15); --purple:#a855f7; --purple-soft:rgba(168,85,247,.16);
+      --pink:#f472b6; --pink-soft:rgba(244,114,182,.16);
+      --shadow:0 4px 18px rgba(0,0,0,.35); --radius:14px;
+    }
+    [data-theme="light"] {
+      --bg:#f1f5f9; --bg-card:#ffffff; --bg-elev:#e2e8f0; --bg-frame:#dbeafe; --border:#cbd5e1;
+      --text:#0f172a; --text-muted:#475569; --accent:#1d4ed8; --accent-soft:rgba(29,78,216,.1);
+      --green:#15803d; --green-soft:rgba(21,128,61,.12); --amber:#b45309; --amber-soft:rgba(180,83,9,.12);
+      --red:#b91c1c; --red-soft:rgba(185,28,28,.12); --purple:#7e22ce; --purple-soft:rgba(126,34,206,.12);
+      --pink:#be185d; --pink-soft:rgba(190,24,93,.1);
+      --shadow:0 2px 10px rgba(15,23,42,.08);
+    }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;
+      background:var(--bg); color:var(--text); line-height:1.48; padding-bottom:84px; }
+    .topbar { position:sticky; top:0; z-index:40; background:rgba(11,17,32,.92); backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:10px 14px; }
+    [data-theme="light"] .topbar { background:rgba(255,255,255,.94); }
+    .topbar-inner { max-width:980px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .brand { display:flex; flex-direction:column; min-width:0; }
+    .brand-title { font-weight:800; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .brand-sub { font-size:11px; color:var(--text-muted); }
+    .icon-btn { border:1px solid var(--border); background:var(--bg-card); color:var(--text); border-radius:10px;
+      padding:7px 10px; font-size:13px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
+    .icon-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .desktop-tabs { display:none; gap:6px; max-width:980px; margin:12px auto 0; padding:0 14px; }
+    .desktop-tabs button { border:1px solid var(--border); background:var(--bg-card); color:var(--text-muted);
+      padding:9px 16px; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; }
+    .desktop-tabs button.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+    @media (min-width:720px) { .desktop-tabs { display:flex; } .bottom-nav { display:none !important; } body { padding-bottom:32px; } }
+    .container { max-width:980px; margin:0 auto; padding:12px 14px; }
+    .status-banner { background:var(--accent-soft); border:1px solid var(--border); border-radius:12px; padding:9px 12px;
+      font-size:12.5px; margin-bottom:12px; }
+    .controls { display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+    .search-box { width:100%; padding:10px 13px; border-radius:11px; border:1px solid var(--border); background:var(--bg-card);
+      color:var(--text); font-size:14px; outline:none; }
+    .search-box:focus { border-color:var(--accent); }
+    .chip-row { display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
+    .chip-row::-webkit-scrollbar { display:none; }
+    .chip { flex-shrink:0; border:1px solid var(--border); background:var(--bg-card); color:var(--text-muted); border-radius:999px;
+      padding:6px 12px; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .chip.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .toggles-row { display:flex; gap:6px; flex-wrap:wrap; }
+    .block-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:14px;
+      overflow:hidden; box-shadow:var(--shadow); }
+    .block-header { padding:12px 14px; background:var(--bg-elev); border-bottom:1px solid var(--border); }
+    .block-title-wrap { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+    .block-num { font-weight:800; font-size:13px; padding:2px 8px; border-radius:7px; background:var(--accent); color:#fff; }
+    .block-name { font-weight:800; font-size:16px; }
+    .block-ru { font-size:13px; color:var(--text-muted); }
+    .frame-box { margin:12px 14px 4px; padding:11px 13px; border-radius:11px; background:var(--bg-frame); border:1px solid rgba(59,130,246,.45); }
+    .frame-label { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#93c5fd; }
+    [data-theme="light"] .frame-label { color:#1d4ed8; }
+    .frame-de { font-size:16px; font-weight:800; color:#fff; word-break:break-word; }
+    [data-theme="light"] .frame-de { color:#0f172a; }
+    .frame-ru { font-size:13px; color:#bfdbfe; margin-top:2px; }
+    [data-theme="light"] .frame-ru { color:#334155; }
+    .rule-box { margin:8px 14px 6px; padding:8px 11px; border-left:3px solid var(--amber); background:var(--amber-soft);
+      border-radius:0 8px 8px 0; font-size:12.5px; }
+    .subgroup-title { padding:9px 14px 5px; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.04em;
+      color:var(--accent); background:rgba(59,130,246,.06); border-top:1px solid var(--border); border-bottom:1px solid var(--border); margin-top:6px; }
+    .item-list { display:flex; flex-direction:column; }
+    .item-row { padding:11px 14px; border-bottom:1px solid var(--border); display:grid; grid-template-columns:1fr; gap:4px; cursor:pointer; }
+    .item-row:last-child { border-bottom:none; }
+    .item-row.korr { border-left:4px solid var(--pink); background:var(--pink-soft); }
+    @media (min-width:700px) { .item-row { grid-template-columns:1.35fr 1fr .9fr; gap:14px; align-items:start; } }
+    .item-de { font-weight:700; font-size:14.5px; white-space:pre-line; }
+    .item-ru { font-size:13.5px; color:var(--text-muted); white-space:pre-line; }
+    .item-when { font-size:12px; color:var(--text-muted); }
+    .badges { display:inline-flex; gap:4px; flex-wrap:wrap; margin-bottom:3px; }
+    .badge { font-size:10px; font-weight:800; padding:1px 6px; border-radius:5px; text-transform:uppercase; letter-spacing:.03em; }
+    .b-joker { background:var(--green-soft); color:var(--green); }
+    .b-new { background:var(--accent-soft); color:var(--accent); }
+    .b-c1 { background:var(--purple-soft); color:var(--purple); }
+    .b-memorized { background:rgba(148,163,184,.18); color:var(--text-muted); }
+    .b-optional { background:var(--amber-soft); color:var(--amber); }
+    .b-alt { background:rgba(148,163,184,.15); color:var(--text-muted); }
+    .b-korr { background:var(--pink); color:#fff; }
+    .blurred { filter:blur(7px); user-select:none; background:rgba(148,163,184,.12); border-radius:6px; }
+    .item-row.revealed .blurred { filter:none; background:transparent; }
+    .exam-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:12px; overflow:hidden; box-shadow:var(--shadow); }
+    .exam-head { padding:12px 14px; cursor:pointer; display:flex; flex-direction:column; gap:6px; }
+    .exam-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .exam-title { font-weight:800; font-size:15px; }
+    .exam-pct { font-weight:800; font-size:14px; color:var(--accent); white-space:nowrap; }
+    .bar-bg { height:7px; background:var(--bg-elev); border-radius:999px; overflow:hidden; }
+    .bar-fill { height:100%; background:linear-gradient(90deg,#3b82f6,#22c55e); border-radius:999px; }
+    .exam-meta { display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); }
+    .exam-body { display:none; padding:0 14px 14px; border-top:1px solid var(--border); }
+    .exam-card.open .exam-body { display:block; }
+    .recipe-pills { display:flex; flex-wrap:wrap; gap:5px; margin:10px 0; }
+    .recipe-pill { font-size:11.5px; font-weight:700; padding:3px 8px; border-radius:7px; background:var(--accent-soft); color:var(--accent); }
+    .trap-box { padding:8px 10px; border-radius:8px; background:var(--red-soft); border-left:3px solid var(--red); font-size:12.5px; margin-bottom:10px; }
+    .sample-box { padding:11px 12px; border-radius:10px; background:var(--bg-elev); font-size:13.5px; white-space:pre-line; line-height:1.55; border:1px solid var(--border); }
+    .sample-ru { margin-top:8px; display:none; color:var(--text-muted); }
+    .exam-card.ru .sample-ru { display:block; }
+    .word-count { margin-top:6px; font-size:11.5px; color:var(--text-muted); font-weight:700; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; }
+    .copy-btn { border:1px solid var(--border); background:var(--bg-card); color:var(--text); padding:4px 9px; border-radius:7px; font-size:12px; cursor:pointer; }
+    .drill-controls { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
+    .drill-select { padding:8px 11px; border-radius:10px; border:1px solid var(--border); background:var(--bg-card); color:var(--text);
+      font-size:13.5px; font-weight:600; flex:1; min-width:180px; }
+    .drill-card { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:18px 16px; box-shadow:var(--shadow);
+      min-height:260px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; }
+    .drill-top { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-muted); gap:8px; }
+    .drill-prompt-ru { font-size:19px; font-weight:800; line-height:1.35; }
+    .drill-hint { font-size:13px; color:var(--text-muted); margin-top:6px; }
+    .drill-frame-hint { font-size:12.5px; padding:7px 10px; border-radius:8px; background:var(--accent-soft); color:var(--accent); font-weight:600; margin-top:10px; }
+    .drill-answer { display:none; padding:13px; border-radius:11px; background:var(--green-soft); border:1px solid rgba(34,197,94,.35);
+      font-size:16.5px; font-weight:800; white-space:pre-line; }
+    .drill-answer.show { display:block; }
+    .drill-btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .btn-primary,.btn-good,.btn-again { border:none; border-radius:11px; padding:12px; font-size:14.5px; font-weight:800; cursor:pointer; color:#fff; }
+    .btn-primary { background:var(--accent); grid-column:1 / -1; }
+    .btn-good { background:#16a34a; } .btn-again { background:#d97706; }
+    .cheat-card { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:12px; box-shadow:var(--shadow); }
+    .cheat-title { font-weight:800; font-size:15.5px; margin-bottom:8px; }
+    .cheat-blue { border-left:4px solid var(--accent); } .cheat-amber { border-left:4px solid var(--amber); }
+    .cheat-red { border-left:4px solid var(--red); } .cheat-green { border-left:4px solid var(--green); } .cheat-pink { border-left:4px solid var(--pink); }
+    .cheat-card ul { margin:0; padding-left:18px; } .cheat-card li { margin-bottom:7px; font-size:13.5px; }
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:50; background:rgba(11,17,32,.96); backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px); border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(4,1fr);
+      padding:6px 6px calc(6px + env(safe-area-inset-bottom)); }
+    [data-theme="light"] .bottom-nav { background:rgba(255,255,255,.96); }
+    .nav-btn { border:none; background:transparent; color:var(--text-muted); padding:6px 4px; border-radius:10px; font-size:11px; font-weight:700;
+      cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; }
+    .nav-btn span.ico { font-size:18px; line-height:1; }
+    .nav-btn.active { color:var(--accent); background:var(--accent-soft); }
+    .tab-pane { display:none; } .tab-pane.active { display:block; }
+    .empty-msg { text-align:center; padding:28px 12px; color:var(--text-muted); font-size:14px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-title">telc B2 Beruf · БА v8.2</div>
+        <div class="brand-sub">Beschwerdeantwort · офлайн</div>
+      </div>
+      <button class="icon-btn" id="themeBtn" title="Сменить тему">☀️</button>
+    </div>
+  </header>
+
+  <nav class="desktop-tabs">
+    <button class="active" data-tab="blocks">📚 Блоки</button>
+    <button data-tab="exams">📊 9 жалоб 2026</button>
+    <button data-tab="drill">🧠 Тренажёр</button>
+    <button data-tab="cheat">⚡ Шпаргалка</button>
+  </nav>
+
+  <main class="container">
+    <div class="status-banner" id="metaNote"></div>
+
+    <section class="tab-pane active" id="tab-blocks">
+      <div class="controls">
+        <input type="search" id="searchInput" class="search-box" placeholder="Поиск: Drucker, Spülmaschine, Rabatt, Aufpreis, косяк…" />
+        <div class="chip-row" id="groupChips">
+          <button class="chip active" data-group="all">Все</button>
+          <button class="chip" data-group="1-3">1–3 Вход</button>
+          <button class="chip" data-group="4">4 · 4.1 · 4.2 Причина</button>
+          <button class="chip" data-group="5">5 «НО» шефа</button>
+          <button class="chip" data-group="6-7">6–7 Abhilfe</button>
+          <button class="chip" data-group="8">8 Профилактика</button>
+          <button class="chip" data-group="9">9 Компенсация</button>
+          <button class="chip" data-group="10-11">10–11 Финал</button>
+          <button class="chip" data-group="korr">Корректору</button>
+        </div>
+        <div class="toggles-row">
+          <button class="icon-btn" id="hideDeBtn">👁 Скрыть DE (тап = открыть)</button>
+          <button class="icon-btn" id="hideRuBtn">👁 Скрыть RU</button>
+          <button class="icon-btn" id="jokerBtn">⭐ Только джокеры</button>
+        </div>
+      </div>
+      <div id="blocksContainer"></div>
+    </section>
+
+    <section class="tab-pane" id="tab-exams">
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">
+        Статистика <b>B2_Statistik_12.12.26</b> (395 отчётов за 2026 год). Нажми на жалобу — откроется рецепт блоков, ловушки и письмо-образец с переводом.
+      </div>
+      <div id="examsContainer"></div>
+    </section>
+
+    <section class="tab-pane" id="tab-drill">
+      <div class="drill-controls">
+        <select id="drillFilter" class="drill-select">
+          <option value="all">Все блоки</option>
+          <option value="4">Только Блок 4 (Ursache)</option>
+          <option value="5">Только Блок 5 (Hinweis / «НО»)</option>
+          <option value="6">Только Блок 6 (Abhilfe + Termin)</option>
+          <option value="7">Только Блок 7 (Konditional)</option>
+          <option value="8">Только Блок 8 (Prävention)</option>
+          <option value="9">Только Блок 9 (Angebot)</option>
+          <option value="10">Только Блок 10 (Bitte vom Chef)</option>
+          <option value="joker">Только ДЖОКЕРЫ (минимум для сдачи)</option>
+        </select>
+        <button class="icon-btn" id="drillResetBtn">🔄 Сброс</button>
+      </div>
+      <div id="drillStage"></div>
+    </section>
+
+    <section class="tab-pane" id="tab-cheat"><div id="cheatContainer"></div></section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="blocks"><span class="ico">📚</span><span>Блоки</span></button>
+    <button class="nav-btn" data-tab="exams"><span class="ico">📊</span><span>9 жалоб</span></button>
+    <button class="nav-btn" data-tab="drill"><span class="ico">🧠</span><span>Тренажёр</span></button>
+    <button class="nav-btn" data-tab="cheat"><span class="ico">⚡</span><span>Шпаргалка</span></button>
+  </nav>
+
+  <script src="./beschwerde_data.js?v=8.2"></script>
+  <script>
+  (function () {
+    const D = window.BA_DATA;
+    const $ = id => document.getElementById(id);
+    $('metaNote').textContent = D.meta.statusNote;
+    const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } };
+    const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+    /* тема */
+    document.documentElement.setAttribute('data-theme', lsGet('ba_theme', 'dark'));
+    const themeBtn = $('themeBtn');
+    const themeIcon = () => { themeBtn.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙'; };
+    themeIcon();
+    themeBtn.onclick = () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next); lsSet('ba_theme', next); themeIcon();
+    };
+
+    /* вкладки */
+    document.querySelectorAll('[data-tab]').forEach(btn => btn.onclick = () => {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      $('tab-' + btn.dataset.tab).classList.add('active');
+      document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === btn.dataset.tab));
+      window.scrollTo({ top: 0 });
+    });
+
+    const TAG_MAP = { korr: ['КОРРЕКТОРУ', 'b-korr'], joker: ['ДЖОКЕР', 'b-joker'], new: ['NEW', 'b-new'], c1: ['C1/C2', 'b-c1'],
+      memorized: ['ВЫУЧЕНО', 'b-memorized'], optional: ['ОПЦИЯ', 'b-optional'], alt: ['АЛЬТ.', 'b-alt'] };
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const badges = tags => { const h = (tags || []).filter(t => TAG_MAP[t]).map(t => `<span class="badge ${TAG_MAP[t][1]}">${TAG_MAP[t][0]}</span>`).join(''); return h ? `<div class="badges">${h}</div>` : ''; };
+    const hasKorr = it => (it.tags || []).includes('korr');
+
+    /* блоки */
+    let st = { group: 'all', search: '', hideDe: false, hideRu: false, jokerOnly: false };
+    function row(it) {
+      return `<div class="item-row${hasKorr(it) ? ' korr' : ''}"><div>${badges(it.tags)}<div class="item-de${st.hideDe ? ' blurred' : ''}">${esc(it.de)}</div></div>
+        <div class="item-ru${st.hideRu ? ' blurred' : ''}">${esc(it.ru)}</div><div class="item-when">${esc(it.when)}</div></div>`;
+    }
+    function renderBlocks() {
+      const q = st.search.trim().toLowerCase();
+      let html = '';
+      D.blocks.forEach(b => {
+        const korrMode = st.group === 'korr';
+        if (!korrMode && st.group !== 'all' && b.group !== st.group) return;
+        const ok = it => {
+          if (korrMode && !hasKorr(it)) return false;
+          if (st.jokerOnly && !((it.tags || []).includes('joker') || (it.tags || []).includes('memorized'))) return false;
+          if (!q) return true;
+          return `${b.num} ${b.name} ${b.ruName} ${b.frame ? b.frame.de + ' ' + b.frame.ru : ''} ${it.de} ${it.ru} ${it.when}`.toLowerCase().includes(q);
+        };
+        let body = '', n = 0;
+        const groups = b.subgroups || [{ title: '', items: b.items }];
+        groups.forEach(sg => {
+          const its = sg.items.filter(ok); if (!its.length) return; n += its.length;
+          body += (sg.title ? `<div class="subgroup-title">${esc(sg.title)}</div>` : '') + `<div class="item-list">${its.map(row).join('')}</div>`;
+        });
+        if (!n) return;
+        const frame = b.frame ? `<div class="frame-box"><div class="frame-label">Каркас · ${esc(b.frame.badge)}</div>
+          <div class="frame-de">${esc(b.frame.de)}</div><div class="frame-ru">${esc(b.frame.ru)}</div></div>` : '';
+        html += `<article class="block-card"><div class="block-header"><div class="block-title-wrap"><span class="block-num">${esc(b.num)}</span>
+          <span class="block-name">${esc(b.name)}</span><span class="block-ru">— ${esc(b.ruName)}</span></div></div>
+          ${frame}${b.rule && !korrMode ? `<div class="rule-box">${esc(b.rule)}</div>` : ''}${body}</article>`;
+      });
+      const c = $('blocksContainer');
+      c.innerHTML = html || '<div class="empty-msg">Ничего не найдено. Сбрось фильтр или измени запрос.</div>';
+      c.querySelectorAll('.item-row').forEach(r => r.onclick = () => r.classList.toggle('revealed'));
+    }
+    $('searchInput').oninput = e => { st.search = e.target.value; renderBlocks(); };
+    document.querySelectorAll('#groupChips .chip').forEach(ch => ch.onclick = () => {
+      document.querySelectorAll('#groupChips .chip').forEach(c => c.classList.remove('active'));
+      ch.classList.add('active'); st.group = ch.dataset.group; renderBlocks();
+    });
+    [['hideDeBtn', 'hideDe'], ['hideRuBtn', 'hideRu'], ['jokerBtn', 'jokerOnly']].forEach(([id, key]) => $(id).onclick = function () {
+      st[key] = !st[key]; this.classList.toggle('active', st[key]); renderBlocks();
+    });
+
+    /* 9 жалоб */
+    function renderExams() {
+      const c = $('examsContainer');
+      c.innerHTML = D.exams2026.map((ex, i) => {
+        const words = ex.sample.trim().split(/\s+/).length;
+        return `<div class="exam-card ${i === 0 ? 'open' : ''}">
+          <div class="exam-head" data-toggle>
+            <div class="exam-top"><span class="exam-title">${esc(ex.name)}</span><span class="exam-pct">${ex.pct}% (${ex.count}×)</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, ex.pct * 3.8)}%"></div></div>
+            <div class="exam-meta"><span>${esc(ex.risk)}</span><span>▼ пример</span></div>
+          </div>
+          <div class="exam-body">
+            <div class="recipe-pills">${ex.recipe.map(r => `<span class="recipe-pill">${esc(r)}</span>`).join('')}</div>
+            <div class="trap-box"><b>⚠ Важно:</b> ${esc(ex.traps)}</div>
+            <div class="sample-box">${esc(ex.sample)}</div>
+            <div class="sample-box sample-ru">${esc(ex.sampleRu || '')}</div>
+            <div class="word-count"><span>≈ ${words} слов · сколько строк — проверь от руки (≈ 7–8 слов в строке)</span>
+              <span><button class="copy-btn" data-ru="${i}">🇷🇺 Перевод</button> <button class="copy-btn" data-copy="${i}">📋 Копировать</button></span></div>
+          </div></div>`;
+      }).join('');
+      c.querySelectorAll('[data-toggle]').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
+      c.querySelectorAll('[data-ru]').forEach(b => b.onclick = e => { e.stopPropagation(); const card = b.closest('.exam-card'); card.classList.toggle('ru');
+        b.textContent = card.classList.contains('ru') ? '🇷🇺 Скрыть перевод' : '🇷🇺 Перевод'; });
+      c.querySelectorAll('[data-copy]').forEach(b => b.onclick = e => { e.stopPropagation();
+        navigator.clipboard && navigator.clipboard.writeText(D.exams2026[+b.dataset.copy].sample).then(() => { b.textContent = '✓ Скопировано'; setTimeout(() => b.textContent = '📋 Копировать', 1500); }); });
+    }
+
+    /* тренажёр */
+    let deck = [], idx = 0;
+    let known; try { known = new Set(JSON.parse(lsGet('ba_known_v82', '[]'))); } catch (e) { known = new Set(); }
+    const saveKnown = () => lsSet('ba_known_v82', JSON.stringify([...known]));
+    function buildDeck() {
+      const f = $('drillFilter').value, cards = [];
+      D.blocks.forEach(b => {
+        if (f !== 'all' && f !== 'joker' && b.id !== f) return;
+        (b.subgroups || [{ title: '', items: b.items }]).forEach(sg => sg.items.forEach(it => {
+          if (f === 'joker' && !(it.tags || []).includes('joker')) return;
+          cards.push({ key: b.id + '::' + it.de, label: b.num + ' · ' + b.name + (sg.title ? ' / ' + sg.title : ''), frame: b.frame ? b.frame.de : null, de: it.de, ru: it.ru, when: it.when });
+        }));
+      });
+      const shuf = a => a.sort(() => Math.random() - .5);
+      deck = [...shuf(cards.filter(c => !known.has(c.key))), ...shuf(cards.filter(c => known.has(c.key)))]; idx = 0; renderDrill();
+    }
+    function renderDrill() {
+      const s = $('drillStage');
+      if (!deck.length) { s.innerHTML = '<div class="empty-msg">Карточек нет.</div>'; return; }
+      const card = deck[idx % deck.length], kn = deck.filter(c => known.has(c.key)).length;
+      s.innerHTML = `<div class="drill-card"><div>
+          <div class="drill-top"><span>${esc(card.label)}</span><span>Знаю: <b>${kn}/${deck.length}</b></span></div>
+          <div style="margin-top:12px"><div class="drill-prompt-ru">${esc(card.ru)}</div><div class="drill-hint">Когда: ${esc(card.when)}</div>
+          ${card.frame ? `<div class="drill-frame-hint">Каркас: ${esc(card.frame)}</div>` : ''}</div></div>
+        <div class="drill-answer" id="drillAns">${esc(card.de)}</div>
+        <div class="drill-btns" id="drillBtns"><button class="btn-primary" id="showAns">Показать немецкий</button></div></div>`;
+      $('showAns').onclick = () => {
+        $('drillAns').classList.add('show');
+        $('drillBtns').innerHTML = '<button class="btn-again" id="again">🔁 Повторить</button><button class="btn-good" id="good">✅ Знаю</button>';
+        $('again').onclick = () => { known.delete(card.key); saveKnown(); idx++; renderDrill(); };
+        $('good').onclick = () => { known.add(card.key); saveKnown(); idx++; renderDrill(); };
+      };
+    }
+    $('drillFilter').onchange = buildDeck;
+    $('drillResetBtn').onclick = () => { known.clear(); saveKnown(); buildDeck(); };
+
+    /* шпаргалка */
+    $('cheatContainer').innerHTML = D.cheatsheet.map(ch => `<div class="cheat-card cheat-${esc(ch.color)}"><div class="cheat-title">${esc(ch.title)}</div>
+      <ul>${ch.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>`).join('');
+
+    renderBlocks(); renderExams(); buildDeck();
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+  })();
+  </script>
+</body>
+</html>
